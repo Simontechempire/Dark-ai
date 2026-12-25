@@ -1,0 +1,18 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
+import { chatRouter } from "./routes/chat.js";
+import { historyRouter } from "./routes/history.js";
+const app=express(),port=Number(process.env.PORT||10000);
+const origins=(process.env.FRONTEND_URL||"http://localhost:5173").split(",").map(x=>x.trim());
+app.disable("x-powered-by");
+app.use(helmet());
+app.use(cors({origin(o,cb){if(!o||origins.includes(o))return cb(null,true);cb(new Error("Origin not allowed"));},methods:["GET","POST","DELETE","OPTIONS"],allowedHeaders:["Content-Type","Authorization"]}));
+app.use(express.json({limit:"1mb"}));
+app.use("/api",rateLimit({windowMs:60000,limit:40,standardHeaders:"draft-8",legacyHeaders:false}));
+app.get("/health",(_q,s)=>s.json({status:"ok",service:"DARK AI API"}));
+app.use("/api/chat",chatRouter);app.use("/api/history",historyRouter);
+app.use((e,_q,s,_n)=>{console.error(e?.message||e);s.status(e.status||500).json({error:e.status&&e.status<500?e.message:"Something went wrong. Please try again."});});
+app.listen(port,"0.0.0.0",()=>console.log("DARK AI API listening on "+port));
