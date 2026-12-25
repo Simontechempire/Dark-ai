@@ -1,29 +1,35 @@
-# DARK AI deployment checklist
+# DARK AI deployment
 
-## 1. Supabase
-1. Create a Supabase project.
-2. Open SQL Editor and run `database/schema.sql`.
-3. In Authentication settings, enable Email/Password.
-4. Add the Vercel site URL to the allowed redirect URLs.
+## Required API keys
+Only three API keys are required:
+- GROQ_API_KEY
+- GEMINI_API_KEY
+- SUPABASE_ANON_KEY (the Supabase publishable/anon key)
 
-## 2. Render API
+The Supabase project URL is already configured from this project's Supabase instance. The anon key is used with each signed-in user's access token, so database access is protected by the SQL schema's Row Level Security policies. No service-role key is required or used.
+
+## 1. Supabase database
+The database tables and RLS policies must exist before chat history can be saved. Open the Supabase SQL Editor and run the contents of `database/schema.sql` once. Enable Email/Password authentication and add your Vercel URL to Authentication URL settings.
+
+## 2. Render backend
 Create a Web Service from this repository:
 - Root Directory: `backend`
 - Build Command: `npm install`
 - Start Command: `npm start`
 - Node: 22 or newer
 
-Add these environment variables in Render:
+Add these environment variables:
 - `GROQ_API_KEY`
 - `GEMINI_API_KEY`
-- `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (backend only; never expose this in Vercel)
-- `FRONTEND_URL` (your exact Vercel origin, e.g. https://your-app.vercel.app)
-- Optional: `GROQ_MODEL`, `GEMINI_MODEL`
+- `FRONTEND_URL` (your exact Vercel origin)
+
+Optional model overrides:
+- `GROQ_MODEL=openai/gpt-oss-120b`
+- `GEMINI_MODEL=gemini-2.5-flash`
 
 ## 3. Vercel frontend
-Import the same GitHub repository:
+Import this repository:
 - Root Directory: `frontend`
 - Framework: Vite
 - Build Command: `npm run build`
@@ -31,14 +37,14 @@ Import the same GitHub repository:
 
 Set:
 - `VITE_API_URL` = Render service URL without trailing slash
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+- `VITE_SUPABASE_URL` = `https://putppoycmtvuxdurbfrfn.supabase.co`
+- `VITE_SUPABASE_ANON_KEY` = same Supabase publishable/anon key
 
-Redeploy after adding variables. Update Render's `FRONTEND_URL` after you know the Vercel domain.
+Redeploy after setting variables. Update Render's `FRONTEND_URL` to the final Vercel domain.
 
 ## 4. Test
 - Open the Render URL plus `/health`; it should return JSON with status `ok`.
-- Open Vercel, register, confirm email if confirmation is enabled, and sign in.
+- Register and sign in on the Vercel site.
 - Test one short message with Groq and another with Gemini.
 
-API keys are server-side only. Never commit local .env files.
+Never put Groq/Gemini keys in frontend variables or commit them to GitHub.
