@@ -7,7 +7,7 @@ export async function generateReply({provider,messages}){
   if(!process.env.GROQ_API_KEY)throw Object.assign(new Error("Groq is not configured on the server."),{status:503});
   const client=new Groq({apiKey:process.env.GROQ_API_KEY});
   const mapped=history.map(m=>({role:m.role,content:m.images?.length?[{type:"text",text:m.content||"Describe these images."},...m.images.map(url=>({type:"image_url",image_url:{url}}))]:m.content}));
-  const response=await client.chat.completions.create({model:process.env.GROQ_MODEL||"openai/gpt-oss-120b",messages:[{role:"system",content:SYSTEM_PROMPT},...mapped],temperature:0.7,max_completion_tokens:4096});
+  const response=await client.chat.completions.create({model:history.some(m=>m.images?.length)?(process.env.GROQ_VISION_MODEL||"meta-llama/llama-4-scout-17b-16e-instruct"):(process.env.GROQ_MODEL||"openai/gpt-oss-120b"),messages:[{role:"system",content:SYSTEM_PROMPT},...mapped],temperature:0.7,max_completion_tokens:4096});
   return response.choices?.[0]?.message?.content||"No response generated.";
  }
  if(provider==="gemini"){
