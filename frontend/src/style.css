@@ -44,3 +44,5 @@
 .authbox input{background:#212121;border-color:#444}
 .primary{background:#10a37f;border-radius:9px}
 @media(max-width:700px){.sidebar{width:min(285px,86vw)}.main header{height:54px}.messages,.composerwrap{width:calc(100% - 20px)}}
+
+.attachmentstrip{display:flex;gap:9px;flex-wrap:wrap;padding:2px 0 10px}.attachmentthumb{width:64px;height:64px;position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.attachmentthumb img{width:100%;height:100%;object-fit:cover}.attachmentthumb button{position:absolute;right:3px;top:3px;width:20px;height:20px;border:0;border-radius:50%;background:#111d;color:white;display:grid;place-items:center;cursor:pointer}.composer input[type=file]{display:none}
