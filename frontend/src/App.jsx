@@ -3,8 +3,9 @@ import{createClient}from"@supabase/supabase-js";
 import{marked}from"marked";import DOMPurify from"dompurify";
 import{Sparkles,Plus,MessageSquare,Trash2,LogOut,Settings,Moon,Mic,ArrowUp,Copy,User,Menu,X,ShieldCheck,ChevronDown}from"lucide-react";
 const API=(import.meta.env.VITE_API_URL||"").replace(/\/$/,"");
-const ready=!!(import.meta.env.VITE_SUPABASE_URL&&import.meta.env.VITE_SUPABASE_ANON_KEY);
-const supabase=ready?createClient(import.meta.env.VITE_SUPABASE_URL,import.meta.env.VITE_SUPABASE_ANON_KEY):null;
+const SUPABASE_URL=import.meta.env.VITE_SUPABASE_URL||"https://putppoycmtvuxdurbfrfn.supabase.co";
+const ready=!!import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabase=ready?createClient(SUPABASE_URL,import.meta.env.VITE_SUPABASE_ANON_KEY):null;
 export default function App(){
  const[session,setSession]=useState(null),[mode,setMode]=useState("login"),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[authError,setAuthError]=useState(""),[authBusy,setAuthBusy]=useState(false);
  const[messages,setMessages]=useState([]),[input,setInput]=useState(""),[provider,setProvider]=useState("groq"),[history,setHistory]=useState([]),[active,setActive]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[sidebar,setSidebar]=useState(true),[light,setLight]=useState(false),[settings,setSettings]=useState(false);
@@ -14,7 +15,7 @@ export default function App(){
  useEffect(()=>bottom.current?.scrollIntoView({behavior:"smooth"}),[messages,busy]);
  async function api(path,opts={}){const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,...opts.headers}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Request failed");return d;}
  async function loadHistory(){try{const d=await api("/api/history");setHistory(d.conversations||[]);}catch(e){setError(e.message);}}
- async function auth(e){e.preventDefault();setAuthError("");if(!supabase){setAuthError("Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel.");return;}setAuthBusy(true);try{const r=mode==="login"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});if(r.error)throw r.error;if(mode==="register"&&!r.data.session)setAuthError("Check your email to confirm your account, then sign in.");}catch(e){setAuthError(e.message);}finally{setAuthBusy(false);}}
+ async function auth(e){e.preventDefault();setAuthError("");if(!supabase){setAuthError("Add VITE_SUPABASE_ANON_KEY in Vercel.");return;}setAuthBusy(true);try{const r=mode==="login"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});if(r.error)throw r.error;if(mode==="register"&&!r.data.session)setAuthError("Check your email to confirm your account, then sign in.");}catch(e){setAuthError(e.message);}finally{setAuthBusy(false);}}
  async function send(e){e?.preventDefault();const text=input.trim();if(!text||busy)return;const next=[...messages,{role:"user",content:text}];setMessages(next);setInput("");setBusy(true);setError("");try{const d=await api("/api/chat",{method:"POST",body:JSON.stringify({provider,conversationId:active,messages:next})});setActive(d.conversationId);setMessages([...next,d.message]);await loadHistory();}catch(e){setError(e.message);setMessages(next);}finally{setBusy(false);}}
  async function open(id){try{const d=await api("/api/history/"+id);setActive(id);setMessages(d.messages||[]);setError("");}catch(e){setError(e.message);}}
  async function remove(id,e){e.stopPropagation();try{await api("/api/history/"+id,{method:"DELETE"});if(active===id){setActive(null);setMessages([]);}await loadHistory();}catch(e){setError(e.message);}}
